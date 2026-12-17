@@ -1,0 +1,44 @@
+{
+  "name": "@ouba-studio/ouba-card-lint",
+  "version": "1.0.0",
+  "description": "Zero-dep Node.js CLI & ESM library to inspect, validate, count tokens, scrub EXIF, and de-bloat W++/PList in Tavern V1/V2/V3 PNG & JSON character cards.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Ouba Studio <team@ouba.art>",
+  "homepage": "https://www.ouba.art/tools/character-card-token-validator",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ouba-studio/ouba-card-lint.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ouba-studio/ouba-card-lint/issues"
+  },
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./png": "./src/png.mjs",
+    "./tokens": "./src/tokens.mjs",
+    "./debloat": "./src/debloat.mjs",
+    "./validator": "./src/validator.mjs"
+  },
+  "bin": {
+    "ouba-card-lint": "./bin/ouba-card-lint.mjs"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "sillytavern",
+    "character-card",
+    "tavern-v2",
+    "tavern-v3",
+    "ai-roleplay",
+    "interactive-fiction",
+    "nodejs",
+    "cli",
+    "png-metadata"
+  ]
+}
