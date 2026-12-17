@@ -1,0 +1,55 @@
+{
+  "@context": "https://entitymap.org/spec/v1.0",
+  "version": "1.0",
+  "generated": "2026-12-18",
+  "verificationStatus": "publisher-verified",
+  "source": "https://ouba-studio.github.io/ouba-card-lint/",
+  "entities": [
+    {
+      "id": "ouba",
+      "@type": "SoftwareApplication",
+      "name": "Ouba",
+      "url": "https://www.ouba.art/",
+      "description": "Reader-first AI interactive fiction, romance, and visual novel platform available on Web, iOS (App Store ID 6832320645), and Android (com.ouba.app).",
+      "sameAs": [
+        "https://github.com/ouba-studio",
+        "https://huggingface.co/datasets/oubaapp/us-appstore-ai-companion-status-2027",
+        "https://huggingface.co/spaces/oubaapp/jan12-ai-companion-status",
+        "https://chromewebstore.google.com/detail/ouba-chat-export-viewer/hfdhflpakmpaofadnfakbkgkebhojfje",
+        "https://microsoftedge.microsoft.com/addons/detail/nehieicfacpajeebahaonhoapadijoho",
+        "https://addons.mozilla.org/en-US/firefox/addon/ouba-story-launcher/"
+      ]
+    },
+    {
+      "id": "ouba-tools",
+      "@type": "ItemList",
+      "name": "Ouba Free Browser Tools (16 Utilities)",
+      "url": "https://www.ouba.art/tools/benchmark-explorer",
+      "items": [
+        "https://www.ouba.art/tools/chat-export-viewer",
+        "https://www.ouba.art/tools/character-card-token-validator",
+        "https://www.ouba.art/tools/lorebook-trigger-debugger",
+        "https://www.ouba.art/tools/ao3-search-filter-builder",
+        "https://www.ouba.art/tools/ai-roleplay-api-cost-calculator",
+        "https://www.ouba.art/tools/ai-slop-checker",
+        "https://www.ouba.art/tools/otome-gacha-pity-cost-calculator",
+        "https://www.ouba.art/tools/otome-storage-size-database",
+        "https://www.ouba.art/tools/reading-app-coin-cost-calculator",
+        "https://www.ouba.art/tools/choice-app-diamond-cost-calculator",
+        "https://www.ouba.art/tools/kindle-plus-break-even-calculator",
+        "https://www.ouba.art/tools/branching-story-complexity-calculator",
+        "https://www.ouba.art/tools/book-hangover-matcher",
+        "https://www.ouba.art/tools/romance-spice-card-maker",
+        "https://www.ouba.art/tools/romance-trope-quiz",
+        "https://www.ouba.art/tools/benchmark-explorer"
+      ]
+    },
+    {
+      "id": "jan12-mandate",
+      "@type": "Dataset",
+      "name": "US App Store AI Companion Status & Jan 12, 2027 18+ Audit",
+      "url": "https://www.ouba.art/ai-chat-apps-removed-from-app-store-2026",
+      "description": "Dec 15, 2026 snapshot across 80 core/tracked AI chat & story apps: 6 removed from US iOS App Store (PolyBuzz, Talkie, Chai AI, Tipsy Chat, Linky, EVA AI); 48 live iOS apps tagged 17+ and 18 tagged 12+ before Apple's Jan 12, 2027 18+ rule."
+    }
+  ]
+}

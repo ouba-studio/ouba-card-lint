@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tavern V1/V2/V3 Character Card Token Validator &amp; W++ De-bloater | Ouba Card Lint</title>
+  <meta name="description" content="Count permanent vs dynamic BPE tokens (cl100k, Claude, DeepSeek, Llama 3), validate Tavern V1/V2/V3 JSON character cards, and strip W++/PList bloat 100% locally in your browser." />
+  <link rel="canonical" href="https://ouba-studio.github.io/ouba-card-lint/" />
+  <link rel="alternate" type="text/markdown" href="./index.md" />
+  <script type="speculationrules">
+  { "prefetch": [{ "source": "list", "urls": ["https://www.ouba.art/tools/character-card-token-validator", "https://www.ouba.art/tools/lorebook-trigger-debugger", "https://www.ouba.art/tools/chat-export-viewer"] }] }
+  </script>
+  <style>
+    :root { --bg:#0b0f1d; --card:#131a31; --b:#25325c; --fg:#eef2ff; --muted:#9aa9d6; --acc:#a78bfa; --ok:#2dd4bf; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--fg); line-height:1.55; padding:24px; }
+    .wrap { max-width:980px; margin:0 auto; }
+    .card { background:var(--card); border:1px solid var(--b); border-radius:12px; padding:16px 20px; margin:14px 0; }
+    textarea { width:100%; min-height:220px; background:#090d1a; color:var(--fg); border:1px solid var(--b); border-radius:8px; padding:12px; font-family:ui-monospace,Consolas,monospace; font-size:.85rem; }
+    .row { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; align-items:center; }
+    button, select { padding:8px 12px; border-radius:8px; border:1px solid var(--b); background:#182246; color:var(--fg); cursor:pointer; }
+    button.primary { background:var(--acc); color:#0b0f1d; border-color:var(--acc); font-weight:600; }
+    a { color:var(--acc); text-decoration:none; } a:hover { text-decoration:underline; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px,1fr)); gap:10px; margin-top:12px; }
+    .stat { background:#0e152a; border:1px solid var(--b); border-radius:8px; padding:10px 12px; }
+    .stat strong { display:block; font-size:1.3rem; color:var(--ok); }
+    pre { background:#090d1a; border:1px solid var(--b); border-radius:8px; padding:12px; overflow:auto; max-height:260px; font-size:.82rem; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Tavern V1/V2/V3 Character Card Token Validator &amp; W++ De-bloater</h1>
+  <div class="card">
+    <p><strong>Quick Answer:</strong> Paste any TavernAI / SillyTavern V1, V2 (<code>chara_card_v2</code>), or V3 (<code>chara_card_v3</code>) character card JSON below to count permanent vs. dynamic tokens across DeepSeek, Claude, GPT-4, and Llama 3, detect W++/PList bracket waste, and compress to plain prose 100% client-side with zero uploads.</p>
+    <div class="row">
+      <a href="https://www.ouba.art/tools/character-card-token-validator">Full PNG + EXIF Scrubber Tool on Ouba</a> ·
+      <a href="https://www.ouba.art/tools/lorebook-trigger-debugger">Lorebook Trigger Debugger</a> ·
+      <a href="https://www.ouba.art/tools/chat-export-viewer">Offline Chat Export Viewer</a> ·
+      <a href="https://github.com/ouba-studio/ouba-card-lint">GitHub CLI Repo</a> ·
+      <a href="./index.md">Markdown</a> ·
+      <a target="_blank" rel="noopener" href="https://chatgpt.com/?q=Summarize%20how%20to%20reduce%20permanent%20prompt%20token%20waste%20in%20SillyTavern%20character%20cards%20using%20https%3A%2F%2Fouba-studio.github.io%2Fouba-card-lint%2F">Ask ChatGPT</a>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <select id="tok">
+        <option value="deepseek">DeepSeek Tokenizer</option>
+        <option value="cl100k">OpenAI cl100k</option>
+        <option value="claude">Claude BPE</option>
+        <option value="llama3">Llama 3</option>
+      </select>
+      <button class="primary" id="run">Validate &amp; Count Tokens</button>
+      <button id="debloat">De-bloat W++ / PList</button>
+      <button id="loadWpp">Load Sample W++ Card</button>
+      <button id="loadV3">Load Sample V3 Card</button>
+    </div>
+    <textarea id="input"></textarea>
+    <div class="grid" id="metrics"></div>
+    <pre id="out"></pre>
+  </div>
+</div>
+<script type="module">
+import { validateCard, debloatText, detectBloatSyntax } from './src/index.mjs';
+import { debloatCard } from './src/debloat.mjs';
+
+const SAMPLE_WPP = "{\r\n  \"spec\": \"chara_card_v2\",\r\n  \"spec_version\": \"2.0\",\r\n  \"data\": {\r\n    \"name\": \"Captain Mirella Vale\",\r\n    \"description\": \"[character(\\\"Captain Mirella Vale\\\"){\\nGender(\\\"Female\\\")\\nAge(\\\"29\\\")\\nRole(\\\"Airship navigator\\\" + \\\"disgraced cartographer\\\" + \\\"rival captain\\\")\\nAppearance(\\\"weather-beaten navy coat\\\" + \\\"brass compass on chain\\\" + \\\"cropped dark hair\\\" + \\\"ink-stained fingers\\\")\\nPersonality(\\\"sharp-tongued\\\" + \\\"pragmatic\\\" + \\\"secretly protective\\\" + \\\"allergic to court politics\\\")\\nLikes(\\\"storm charts\\\" + \\\"strong spiced tea\\\" + \\\"clean ledgers\\\")\\nDislikes(\\\"guild auditors\\\" + \\\"broken promises\\\" + \\\"calm seas\\\")\\n}]\",\r\n    \"personality\": \"[Mirella's Persona: disciplined, dry humor, loyal under fire; Speech: clipped maritime phrasing, direct eye contact]\",\r\n    \"scenario\": \"A three-day sky-rail storm traps {{user}} and {{char}} aboard the grounded brass freighter Halcyon above the salt flats.\",\r\n    \"first_mes\": \"Mirella snaps her brass calipers shut against the chart table as thunder rattles the observation glass. \\\"If you came to tell me the guild grounded us for safety, save your breath. Take the lantern and help me brace the starboard rudder before the wind tears it off.\\\"\",\r\n    \"mes_example\": \"<START>\\n{{user}}: Do you ever trust anyone with the helm?\\n{{char}}: \\\"Only people who know north from wishful thinking. Hand me that spanner.\\\"\",\r\n    \"creator_notes\": \"Sample Tavern V2 character card demonstrating W++ and PList syntax bloat.\",\r\n    \"system_prompt\": \"Write grounded nautical dialogue with concrete sensory details.\",\r\n    \"post_history_instructions\": \"Keep replies under 220 words and stay in character.\",\r\n    \"alternate_greetings\": [\r\n      \"Mirella leans over the port railing, tossing a spare oilskin coat into {{user}}'s arms. \\\"Storm front is two leagues early. Still sure you want passage?\\\"\"\r\n    ],\r\n    \"tags\": [\"steampunk\", \"rivals-to-allies\", \"adventure\", \"romance\"],\r\n    \"creator\": \"Ouba Studio\",\r\n    \"character_version\": \"1.0\",\r\n    \"extensions\": {},\r\n    \"character_book\": {\r\n      \"name\": \"Halcyon Deck Lore\",\r\n      \"entries\": [\r\n        {\r\n          \"keys\": [\"Halcyon\", \"freighter\"],\r\n          \"content\": \"The Halcyon is a retrofitted cargo airship running on twin salt-steam turbines and patched canvas.\",\r\n          \"enabled\": true,\r\n          \"constant\": true,\r\n          \"insertion_order\": 100\r\n        },\r\n        {\r\n          \"keys\": [\"guild\", \"auditors\"],\r\n          \"content\": \"The Meridian Cartographers Guild revoked Mirella's charter after she refused to falsify a safe-passage map.\",\r\n          \"enabled\": true,\r\n          \"constant\": false,\r\n          \"insertion_order\": 120\r\n        }\r\n      ]\r\n    }\r\n  }\r\n}\r\n";
+const SAMPLE_V3 = "{\r\n  \"spec\": \"chara_card_v3\",\r\n  \"spec_version\": \"3.0\",\r\n  \"data\": {\r\n    \"name\": \"Julianna Cho\",\r\n    \"nickname\": \"Jules\",\r\n    \"description\": \"Julianna Cho is a thirty-one-year-old night-shift architectural conservator restoring a sunken Beaux-Arts train station. She wears steel-toed boots under tailored wool coats, keeps chalk in every pocket, and speaks with brisk precision when stressed.\",\r\n    \"personality\": \"Observant, stubbornly independent, warm once trust is earned, quick to defuse tension with dry wit.\",\r\n    \"scenario\": \"Midnight restoration walk-through inside the sealed Grand Concourse after an unexpected power cut locks the service elevator.\",\r\n    \"first_mes\": \"Julianna taps the glass of her flashlight twice until the beam steadies across the marble arches. \\\"Good news: the ceiling fresco survived the leak. Bad news: the elevator did not. Tell me you brought a spare battery.\\\"\",\r\n    \"mes_example\": \"\",\r\n    \"creator_notes\": \"Clean plain-prose Tavern V3 reference card.\",\r\n    \"system_prompt\": \"\",\r\n    \"post_history_instructions\": \"\",\r\n    \"alternate_greetings\": [],\r\n    \"group_only_greetings\": [],\r\n    \"tags\": [\"contemporary\", \"slow-burn\", \"mystery\"],\r\n    \"creator\": \"Ouba Studio\",\r\n    \"character_version\": \"1.0\",\r\n    \"assets\": [],\r\n    \"extensions\": {}\r\n  }\r\n}\r\n";
+const inp = document.getElementById('input'), tok = document.getElementById('tok'), met = document.getElementById('metrics'), out = document.getElementById('out');
+inp.value = SAMPLE_WPP;
+
+function runCheck() {
+  try {
+    const card = JSON.parse(inp.value);
+    const rep = validateCard(card, { tokenizer: tok.value });
+    met.innerHTML = [
+      ['Spec', rep.spec.toUpperCase()],
+      ['Permanent Tokens', rep.tokens.effectivePermanentTokens],
+      ['Dynamic Tokens', rep.tokens.dynamicTokens],
+      ['Total Card Tokens', rep.tokens.totalCardTokens],
+      ['Warnings', rep.warnings.length]
+    ].map(([k,v]) => '<div class="stat"><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
+    out.textContent = JSON.stringify({ spec: rep.spec, name: rep.name, warnings: rep.warnings, tokens: rep.tokens }, null, 2);
+  } catch (e) {
+    out.textContent = 'JSON Parse Error: ' + e.message;
+  }
+}
+
+document.getElementById('run').onclick = runCheck;
+document.getElementById('loadWpp').onclick = () => { inp.value = SAMPLE_WPP; runCheck(); };
+document.getElementById('loadV3').onclick = () => { inp.value = SAMPLE_V3; runCheck(); };
+document.getElementById('debloat').onclick = () => {
+  try {
+    const card = JSON.parse(inp.value);
+    const res = debloatCard(card, tok.value);
+    inp.value = JSON.stringify(res.card, null, 2);
+    runCheck();
+    out.textContent = 'Saved ' + res.summary.savedTokens + ' tokens (' + res.summary.savedPct + '% reduction)\n\n' + out.textContent;
+  } catch (e) { out.textContent = 'Error: ' + e.message; }
+};
+runCheck();
+</script>
+</body>
+</html>
