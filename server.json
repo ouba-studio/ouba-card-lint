@@ -11,8 +11,10 @@
   "websiteUrl": "https://www.ouba.art/tools/character-card-token-validator",
   "packages": [
     {
-      "registryType": "oci",
-      "identifier": "ghcr.io/ouba-studio/ouba-card-lint:1.0.0",
+      "registryType": "mcpb",
+      "identifier": "https://github.com/ouba-studio/ouba-card-lint/releases/download/v1.0.0/ouba-card-lint-mcp.mcpb",
+      "fileSha256": "bac7ab004c15bdacffcefe63f9f8147efb6d265104911bd858266b6a2b5ddfc4",
+      "version": "1.0.0",
       "transport": {
         "type": "stdio"
       }
