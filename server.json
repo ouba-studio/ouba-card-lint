@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ouba-studio/ouba-card-lint",
+  "title": "Character Card Validator & Token Linter MCP (Tavern V2/V3)",
+  "description": "Zero-dependency MCP server to validate Tavern V1/V2/V3 character cards, count prompt tokens, and de-bloat W++/PList formatting.",
+  "repository": {
+    "url": "https://github.com/ouba-studio/ouba-card-lint",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "websiteUrl": "https://www.ouba.art/tools/character-card-token-validator",
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/ouba-studio/ouba-card-lint:1.0.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
