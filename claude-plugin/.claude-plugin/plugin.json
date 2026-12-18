@@ -1,0 +1,20 @@
+{
+  "name": "ouba-card-lint",
+  "version": "1.0.0",
+  "description": "Audit Tavern V2 and Character Card V3 PNG/JSON character cards for schema compliance, token budgets, and W++ bloat.",
+  "author": {
+    "name": "Ouba Studio",
+    "url": "https://www.ouba.art"
+  },
+  "homepage": "https://www.ouba.art/tools/character-card-token-validator",
+  "repository": "https://github.com/ouba-studio/ouba-card-lint",
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "keywords": [
+    "character-card",
+    "tavern-v2",
+    "tavern-v3",
+    "interactive-fiction",
+    "token-validator"
+  ]
+}
